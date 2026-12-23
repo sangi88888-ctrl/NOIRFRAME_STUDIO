@@ -1,0 +1,35 @@
+{
+  "name": "noirframe-studio",
+  "version": "1.0.0",
+  "description": "NOIRFRAME Cinematic 3D Mystery Video Production Studio built with Remotion, React Three Fiber, Three.js, Drei, and Zod.",
+  "scripts": {
+    "dev": "remotion studio src/index.ts",
+    "build": "remotion bundle src/index.ts",
+    "typecheck": "tsc --noEmit",
+    "validate": "node scripts/validate-episode.mjs",
+    "render:preview": "remotion render src/index.ts TheLastRoomPreview out/the_last_room_preview.mp4 --codec=h264 --concurrency=1 --gl=swiftshader",
+    "render:720p": "remotion render src/index.ts TheLastRoom720p out/the_last_room_720p.mp4 --codec=h264 --concurrency=1 --gl=swiftshader",
+    "render:final": "remotion render src/index.ts TheLastRoom out/the_last_room_1080p.mp4 --codec=h264 --concurrency=1 --gl=swiftshader",
+    "render:chunked": "node scripts/render-chunked.mjs"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@react-three/drei": "9.114.3",
+    "@react-three/fiber": "8.17.10",
+    "@remotion/cli": "4.0.290",
+    "@remotion/three": "4.0.290",
+    "@remotion/zod-types": "4.0.290",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "remotion": "4.0.290",
+    "three": "0.169.0",
+    "zod": "3.22.3"
+  },
+  "devDependencies": {
+    "@types/react": "18.3.12",
+    "@types/react-dom": "18.3.1",
+    "@types/three": "0.169.0",
+    "typescript": "5.6.3"
+  },
+  "private": true
+}
