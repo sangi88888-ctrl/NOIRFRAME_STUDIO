@@ -1,5 +1,4 @@
 name: NOIRFRAME Cloud Render
-
 on:
   workflow_dispatch:
     inputs:
@@ -16,7 +15,7 @@ on:
           - render-final
           - resume-final
       chunk_size:
-        description: "Frames per chunk (smaller = safer resume)"
+        description: "Frames per chunk"
         required: false
         type: string
         default: "75"
@@ -25,79 +24,68 @@ on:
         required: false
         type: string
         default: "300"
-
 jobs:
   noirframe-render:
     runs-on: ubuntu-latest
     timeout-minutes: 60
-
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js 20
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: "20"
-
-      - name: Install FFmpeg & headless Chromium system libraries
+      - name: Install FFmpeg and Chromium libs
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq ffmpeg libnss3 libatk1.0-0 libatk-bridge2.0-0 \
-            libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 \
-            libxrandr2 libgbm1 libasound2 libpangocairo-1.0-0 libpango-1.0-0
-
-      - name: Install project dependencies (safe fallback if lockfile absent)
+          sudo apt-get install -y -qq ffmpeg libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2 libpangocairo-1.0-0 libpango-1.0-0
+      - name: Install dependencies
         run: |
           if [ -f package-lock.json ]; then
             npm ci --no-audit --no-fund
           else
             npm install --no-audit --no-fund
           fi
-
-      - name: Restore cached render chunks (for RESUME)
+      - name: Restore chunks cache
         if: inputs.action == 'resume-final'
         uses: actions/cache/restore@v4
         with:
           path: out/chunks
           key: noirframe-chunks-${{ github.run_id }}
-          restore-keys: |
-            noirframe-chunks-
-
-      - name: Ensure logs & output directories
-        run: mkdir -p out out/logs out/chunks
-
+          restore-keys: noirframe-chunks-
       - name: Generate audio if missing
         run: |
+          mkdir -p out out/logs out/chunks
           if [ ! -f public/audio/the_last_room.wav ]; then
             python3 -m pip install -q numpy
             python3 scripts/generate-audio.py
           fi
-
       - name: Check environment
         run: node scripts/noirframe-ctl.mjs check 2>&1 | tee out/logs/env_check.log
-
-      - name: Run requested action
+      - name: Run action
         run: |
           set -o pipefail
           case "${{ inputs.action }}" in
-            check-env)
-              npm run typecheck 2>&1 | tee out/logs/typecheck.log
-              ;;
-            test-3s)
-              node scripts/noirframe-ctl.mjs test-3s 2>&1 | tee out/logs/render.log
-              ;;
-            preview)
-              node scripts/noirframe-ctl.mjs preview 2>&1 | tee out/logs/render.log
-              ;;
-            render-720p)
-              node scripts/noirframe-ctl.mjs render-720p "${{ inputs.chunk_size }}" "${{ inputs.total_frames }}" 2>&1 | tee out/logs/render.log
-              ;;
-            render-final|resume-final)
-              node scripts/noirframe-ctl.mjs render "${{ inputs.chunk_size }}" "${{ inputs.total_frames }}" 2>&1 | tee out/logs/render.log
-              ;;
+            check-env) npm run typecheck 2>&1 | tee out/logs/typecheck.log ;;
+            test-3s) node scripts/noirframe-ctl.mjs test-3s 2>&1 | tee out/logs/render.log ;;
+            preview) node scripts/noirframe-ctl.mjs preview 2>&1 | tee out/logs/render.log ;;
+            render-720p) node scripts/noirframe-ctl.mjs render-720p "${{ inputs.chunk_size }}" "${{ inputs.total_frames }}" 2>&1 | tee out/logs/render.log ;;
+            render-final|resume-final) node scripts/noirframe-ctl.mjs render "${{ inputs.chunk_size }}" "${{ inputs.total_frames }}" 2>&1 | tee out/logs/render.log ;;
           esac
+      - name: Save chunks cache
+        if: always() && (inputs.action == 'render-final' || inputs.action == 'resume-final')
+        uses: actions/cache/save@v4
+        with:
+          path: out/chunks
+          key: noirframe-chunks-${{ github.run_id }}
+      - name: Upload MP4 and logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: noirframe-${{ inputs.action }}-${{ github.run_number }}
+          path: |
+            out/*.mp4
+            out/logs/*.log
+          if-no-files-found: warn
+          retention-days: 14
 
-      - name: Save chunks cache for resume
 
 
