@@ -96,8 +96,8 @@ function verifyMp4Strict(filePath, expected = {}) {
   if (expected.minDuration && info.duration < expected.minDuration) {
     errors.push(`duration ${info.duration.toFixed(2)}s < ${expected.minDuration}s`);
   }
-  if (info.pixFmt && info.pixFmt !== "yuv420p") {
-    errors.push(`pixel format ${info.pixFmt} !== yuv420p (Android playback risk)`);
+  if (info.pixFmt && !["yuv420p", "yuvj420p"].includes(info.pixFmt)) {
+    errors.push(`pixel format ${info.pixFmt} not Android-safe 4:2:0`);
   }
   if (errors.length) {
     console.error(`[verify] FAIL: ${errors.join("; ")}`);
