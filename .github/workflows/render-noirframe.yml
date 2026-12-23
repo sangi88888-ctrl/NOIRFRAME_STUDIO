@@ -98,7 +98,6 @@ jobs:
               ;;
           esac
 
-      - name: Save chunks cache for resume if interrupted
-        if: always() && (inputs.action == 'render-final' || inputs.action == 'resume-final')
-        uses: actions/cache/save@v
+      - name: Save chunks cache for resume
+
 
