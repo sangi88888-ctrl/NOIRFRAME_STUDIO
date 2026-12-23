@@ -1,0 +1,118 @@
+import { EpisodeConfig, EpisodeSchema } from "../schema/episodeSchema";
+
+const rawEpisode: EpisodeConfig = {
+  id: "the-last-room",
+  title: "THE LAST ROOM",
+  subtitle: "EPISODE 001",
+  fps: 30,
+  durationInFrames: 300,
+  width: 1080,
+  height: 1920,
+  qualityPreset: "medium",
+  environment: "UNDERGROUND_CORRIDOR",
+  lightingPreset: "MYSTERY_NIGHT",
+  lightingEvents: [
+    { type: "distantLightOn", startFrame: 60, durationFrames: 240, intensity: 1.0 },
+    { type: "megastructureReveal", startFrame: 144, durationFrames: 102, intensity: 1.0 },
+  ],
+  characters: [
+    {
+      id: "SUBJECT_01",
+      role: "protagonist",
+      height: 1.84,
+      bodyColor: "#dde3ec",
+      suitColor: "#141a24",
+      rimColor: "#6ca8ff",
+      accentColor: "#ffb066",
+      appearAtFrame: 0,
+      keyframes: [
+        { frame: 0, state: "idle", position: [0, 0, -0.5], rotationY: Math.PI, headYaw: 0, headPitch: 0 },
+        { frame: 60, state: "idle", position: [0, 0, -0.5], rotationY: Math.PI, headYaw: 0, headPitch: 0 },
+        { frame: 78, state: "react", position: [0, 0, -0.5], rotationY: Math.PI, headYaw: 0.14, headPitch: -0.06 },
+        { frame: 92, state: "idle", position: [0, 0, -0.5], rotationY: Math.PI, headYaw: 0, headPitch: 0 },
+        { frame: 94, state: "walk", position: [0, 0, -0.5], rotationY: Math.PI, headYaw: 0, headPitch: 0 },
+        { frame: 222, state: "walk", position: [0, 0, -7.2], rotationY: Math.PI, headYaw: 0, headPitch: 0 },
+        { frame: 232, state: "react", position: [0, 0, -7.3], rotationY: Math.PI, headYaw: 0, headPitch: -0.08 },
+        { frame: 299, state: "idle", position: [0, 0, -7.3], rotationY: Math.PI, headYaw: 0, headPitch: -0.05 },
+      ],
+    },
+    {
+      id: "OBSERVER_02",
+      role: "observer",
+      height: 1.9,
+      bodyColor: "#e6d8cf",
+      suitColor: "#0c0e14",
+      rimColor: "#ff4455",
+      accentColor: "#ff3344",
+      appearAtFrame: 237,
+      keyframes: [
+        { frame: 237, state: "idle", position: [0, 0, -13.15], rotationY: 0, headYaw: 0, headPitch: 0.04 },
+        { frame: 299, state: "idle", position: [0, 0, -13.15], rotationY: 0, headYaw: 0, headPitch: 0.04 },
+      ],
+    },
+  ],
+  camera: {
+    keyframes: [
+      { frame: 0, position: [0.35, 1.85, 5.2], target: [0, 1.35, -3.5], fov: 44, easing: "easeInOutSine" },
+      { frame: 65, position: [0.15, 1.72, 3.6], target: [0, 1.4, -7.0], fov: 42, easing: "easeInOutCubic" },
+      { frame: 150, position: [0.75, 1.65, -0.6], target: [0, 1.85, -13.0], fov: 45, easing: "easeInOutCubic" },
+      { frame: 230, position: [0.42, 1.45, -3.4], target: [0, 2.35, -14.5], fov: 48, easing: "easeInOutSine" },
+      { frame: 278, position: [0.08, 1.55, -8.5], target: [0, 1.55, -13.2], fov: 35, easing: "easeOutCubic" },
+      { frame: 299, position: [0.05, 1.55, -8.8], target: [0, 1.55, -13.2], fov: 34, easing: "linear" },
+    ],
+    shakeEvents: [
+      { startFrame: 60, durationFrames: 14, intensity: 0.04 },
+      { startFrame: 237, durationFrames: 24, intensity: 0.1 },
+    ],
+  },
+  effects: {
+    rain: 0.0,
+    snow: 0.0,
+    dust: 0.65,
+    lightRays: true,
+    fogDensity: 0.032,
+    filmGrain: 0.05,
+    vignette: 0.68,
+  },
+  graphics: [
+    {
+      id: "day_counter",
+      type: "dayCounter",
+      startFrame: 6,
+      endFrame: 88,
+      primaryText: "DAY 001",
+      secondaryText: "SECTOR 04 // UNMAPPED",
+      position: "top",
+    },
+    {
+      id: "location_tag",
+      type: "locationLabel",
+      startFrame: 12,
+      endFrame: 140,
+      primaryText: "SUB-LEVEL 09",
+      secondaryText: "03:14:07 AM",
+      position: "lowerThird",
+    },
+    {
+      id: "end_title",
+      type: "endTitle",
+      startFrame: 278,
+      endFrame: 300,
+      primaryText: "THE LAST ROOM",
+      secondaryText: "NOIRFRAME",
+      position: "center",
+    },
+  ],
+  cutToBlackFrame: 278,
+  audio: {
+    masterSrc: "audio/the_last_room.wav",
+    volume: 0.96,
+  },
+  storyArc: {
+    hook: "A lone faceless figure stands inside a flooded brutalist corridor on DAY 001.",
+    centralMystery: "A light snaps on inside a doorway that is supposed to be sealed—and a colossal structure rises behind it.",
+    revelation: "When he reaches the doorway, a second figure is already waiting inside.",
+  },
+};
+
+export const THE_LAST_ROOM_EPISODE: EpisodeConfig = EpisodeSchema.parse(rawEpisode);
